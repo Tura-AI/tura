@@ -220,6 +220,19 @@ mod tests {
         assert_eq!(minimax.auth_methods, ["api_key"]);
 
         let minimax_models = minimax.models.get("thinking").expect("minimax models");
+        let minimax_m4 = minimax_models
+            .iter()
+            .find(|model| model.id() == "MiniMax-M4")
+            .and_then(|model| model.detail())
+            .expect("MiniMax-M4 metadata");
+        assert_eq!(minimax_m4.limit.context, 1_000_000);
+        assert_eq!(minimax_m4.limit.output, 262_144);
+        assert_eq!(minimax_m4.modalities.input, ["text", "image", "video"]);
+        assert!(minimax_m4.tool_call && minimax_m4.reasoning);
+        assert_eq!(
+            minimax_m4.options.get("thinking"),
+            Some(&serde_json::json!(["adaptive"]))
+        );
         let minimax_m3 = minimax_models
             .iter()
             .find(|model| model.id() == "MiniMax-M3")
