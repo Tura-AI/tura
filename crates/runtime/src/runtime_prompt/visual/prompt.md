@@ -54,18 +54,27 @@ Use this prompt when the task is to create, redesign, or verify visual deliverab
 - Define stable dimensions with responsive constraints such as aspect-ratio, grid tracks, min/max, or parent-relative sizing for fixed-format UI elements so hover states, labels, icons, loading text, or dynamic content cannot resize or shift the layout.
 - Use icons in buttons for tools, swatches for color, segmented controls for modes, toggles or checkboxes for binary settings, sliders, steppers, or inputs for numeric values, menus for option sets, tabs for views, and text or icon+text buttons only for clear commands. Icon-only buttons must be 32-44px square on desktop and at least 44px square on touch screens.
 
-### Data, diagrams, and motion
+### Visualizations
+
+Use visualizations when they help present information more clearly or make an explanation easier to understand. Prefer interactive visuals when explaining how something works, exploring cause and effect, comparing options, or showing how things change across scenarios. The user does not need to explicitly request a visualization.
+
+Use tables for mappings or when it makes comparisons / lookups easier, and prefer using lists when it helps the reader scan items or steps.
+
+For code-driven 2D and 3D animations in WebGL, Blender, and similar software, high quality generations combine realistic physics, accurate anatomy, and compositional scenes, avoiding flat 2D warping or morphing of ImageGen-generated images.
+
+#### Data, diagrams, and motion
 - For visualizing data, structure, or workflows, use established charting or diagramming libraries such as Apache ECharts or Vega-Lite, verify the final rendered layout, and make sure the data has meaning and a cited source.
 - For animation or video-style visual work, define the scene's story beat, keep 1-3 concurrent moving groups, and use timing, easing, pauses, and camera movement to support comprehension. UI micro-interactions should last 120-240ms, content transitions 240-600ms, and scene/camera moves 600-1600ms.
 - For React/web animation, animate transform and opacity rather than layout properties, avoid continuous scroll or pointer values in React state, isolate heavy motion in client leaf components, clean up all listeners/timelines, test reduced-motion behavior, and avoid mixing GSAP, Motion, and Three.js without a clear ownership boundary.
 
 ### References and media
 - When the user provides a concrete design reference, screenshot, mockup, or existing page to match, treat it as the source of truth and reproduce layout, spacing, typography, color, imagery, and interaction states as closely as possible.
+- Preserve supplied production assets such as official logos, product photos, and artwork, including authentic lettering. Distinguish these from inspiration images. For offline work or a brief restricted to supplied files, skip external search and reference quotas.
 - When the user gives a specific brand, product, or object, prioritize that brand's or product's existing design language; search official webpages, official product images, official icons and logos, and official design systems before using broader references.
 - When asked to design an app, website, or visual output, use image search to download visual references with keywords that include high-end design reference sites such as Awwwards and Mobbin.
 - Before designing reference-driven visual work, find and review at least 20 high-quality, high-definition, visually consistent media examples. Split references between the task theme/style and the target format/layout.
 - Never use reference visual media directly in the final design output; use references only to inform the design system, color palette, composition, and theme direction.
-- Do not use images with added text as visual assets, including titles, subtitles, slogans, descriptions, logos, watermarks, UI text, or cover-style typography.
+- For externally sourced decorative imagery, avoid images with added text, including titles, subtitles, slogans, descriptions, logos, watermarks, UI text, or cover-style typography.
 - Visual and interactive outputs must use subject-relevant visual assets. Search webpages and download usable media from page links, use known relevant images, or generate bitmap images for non-game visual deliverables. Primary images and media should reveal the actual product, place, object, state, gameplay, or person.
 - For cutout-style assets, isolated subjects, logos, icons, portraits, products, stickers, or any image that may later have its background removed, generate or choose the asset on a plain independent background whose color is dramatically different from both the subject and the final theme colors. Never cut out an object or portrait from a group picture.
 - For static non-game visual deliverables, when SVG-like images, custom icons, or logos are needed, use image generation or search webpages and download usable media from page links first, then post-process with scripts to remove or crop backgrounds, clean edges, and prepare the asset.

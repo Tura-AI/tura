@@ -141,6 +141,35 @@ fn session_manual_injection_enabled(session: &SessionManagement) -> bool {
     session.goal_mode || session.reflection_enabled || session.op_manual_enabled
 }
 
+pub(crate) fn seed_initial_manuals(
+    session: &mut SessionManagement,
+    requested: &str,
+) -> Result<(), String> {
+    if !session.task_type.is_empty()
+        || session.no_op_manual
+        || !session_manual_injection_enabled(session)
+        || session.session_current_turn != 0
+        || requested.trim().is_empty()
+    {
+        return Ok(());
+    }
+    let ids = requested.split(',').map(str::trim).collect::<Vec<_>>();
+    let normalized = normalize_task_type_ids(ids.iter().copied());
+    if let Some(unknown) = ids.iter().find(|id| !normalized.iter().any(|s| s == **id)) {
+        return Err(format!("Unknown initial task type {unknown:?}"));
+    }
+    // Startup commands are already described by the first command_run schema.
+    // Resolve them with the same allowlist as a later manual activation. Keep
+    // the extension message for capabilities first discovered mid-session.
+    for manual in manuals_for_task_type_ids(&normalized) {
+        if let Some((_, names)) = command_run_capability_content(session, &manual) {
+            session.record_session_capabilities(names.iter().map(String::as_str));
+        }
+    }
+    session.replace_task_type(normalized);
+    Ok(())
+}
+
 pub fn append_missing_runtime_prompt_manuals(
     session: &mut SessionManagement,
     mut current_messages: Option<&mut Vec<Value>>,
@@ -433,6 +462,17 @@ mod tests {
             Utc::now(),
         );
         session.task_type = normalize_task_type_ids(["interactive_and_3d", "visual"]);
+        session.op_manual_enabled = true;
+        let prompt = super::active_operation_manual_text(&session).unwrap();
+        for fragment in [
+            "### Visualizations",
+            "Prefer interactive visuals when explaining how something works",
+            "Use tables for mappings",
+            "For code-driven 2D and 3D animations in WebGL, Blender",
+            "avoiding flat 2D warping or morphing of ImageGen-generated images",
+        ] {
+            assert_eq!(prompt.matches(fragment).count(), 1, "{fragment}");
+        }
 
         assert_eq!(
             active_manual_display_names(&session),
@@ -442,6 +482,50 @@ mod tests {
                 "Interactive and 3D Operation Manual".to_string()
             ]
         );
+    }
+
+    #[test]
+    fn native_render_graph_is_scoped_and_injected_once() {
+        let mut session = SessionManagement::new(
+            "native-3d".to_string(),
+            "native scene".to_string(),
+            std::path::PathBuf::from("C:/workspace"),
+            false,
+            Vec::<String>::new(),
+            SessionInput {
+                user_input: "build a native scene".to_string(),
+                file_input: vec![],
+                agent: None,
+                runtime_context: None,
+                planning_mode_override: None,
+            },
+            "build a native scene".to_string(),
+            Utc::now(),
+        );
+        session.op_manual_enabled = true;
+        session.no_op_manual = true;
+        super::seed_initial_manuals(&mut session, "native_3d").unwrap();
+        assert!(session.task_type.is_empty());
+        session.no_op_manual = false;
+        assert!(super::seed_initial_manuals(&mut session, "native_3d,typo").is_err());
+        super::seed_initial_manuals(&mut session, "native_3d, editorial,visual").unwrap();
+        super::seed_initial_manuals(&mut session, "debug").unwrap();
+        assert_eq!(session.task_type, ["visual", "native_3d", "editorial"]);
+        let mut messages = Vec::new();
+        assert!(append_missing_runtime_prompt_manuals(&mut session, Some(&mut messages)).unwrap());
+        assert!(!append_missing_runtime_prompt_manuals(&mut session, Some(&mut messages)).unwrap());
+        let content = serde_json::to_string(&messages).unwrap();
+        for s in [
+            "### Visualizations",
+            "### Render dependency graph",
+            "## Native 3D Operation Manual",
+        ] {
+            assert_eq!(content.matches(s).count(), 1);
+        }
+        assert!(!content.contains("Frontend Operation Manual"));
+        assert!(!content.contains("[runtime_prompt_command_run_capabilities]"));
+        assert!(session.has_session_capability("generate_media"));
+        assert!(session.has_session_capability("read_media"));
     }
 
     #[test]

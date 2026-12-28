@@ -1,0 +1,33 @@
+{
+  "round": "r2",
+  "parent": "r1",
+  "tests": {
+    "matched": true,
+    "finished": true,
+    "model": true,
+    "manual": true,
+    "meter": true,
+    "no_audit_errors": true,
+    "native": true,
+    "views": true,
+    "archive": true,
+    "drawings": true,
+    "documents": true,
+    "repro": true,
+    "tour": true
+  },
+  "failed": [],
+  "changes": {
+    "seconds": -0.0061288769634387785,
+    "usd": 0.13707623847736183,
+    "total": 0.32325688383469475,
+    "uncached": 0.10533039842488323
+  },
+  "regressions": [
+    "usd"
+  ],
+  "keep": false,
+  "kept": "r1",
+  "review": "全 28 次请求无重复快照、工具与前缀稳定，第 9 次仍有 26,628 未命中。7 项命令错误含求值材质、法线字段和碰撞断言。近景和漫游重出。全套交付通过，13+1 页，主通道 1.109 m，侧方木饰面清晰，副品牌偏淡，视口偏暗。费用超过门槛，回退至 R1。",
+  "unmetered": 0
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五轮展台实测 · Tura Fast</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ed;color:#182622;font:15px/1.65 "Segoe UI","Microsoft Yahei",sans-serif}main{max-width:1500px;margin:auto;padding:clamp(16px,4vw,60px)}
+header{border-top:5px solid #193e36;padding-top:18px}header small,.kicker{font:600 13px/1.6 Consolas,monospace;letter-spacing:.12em;color:#126452}
+h1{font-size:clamp(29px,4vw,54px);line-height:1.15;letter-spacing:-.045em;margin:10px 0 14px}h2{font-size:24px;line-height:1.3;margin:18px 0 10px}p{margin:12px 0;max-width:81em}a{color:#0d6555;text-underline-offset:4px}
+#summary{font-size:clamp(16px,1.68vw,23px);font-weight:600}nav,.controls{display:flex;gap:9px 16px;flex-wrap:wrap}nav{margin:12px 0}
+.table{overflow-x:auto;border-top:2px solid #173e37;margin:28px 0 12px}table{font-variant-numeric:tabular-nums;width:100%;text-align:right;border-collapse:collapse;font-size:15px;white-space:nowrap}
+th,td{padding:9px 11px;border-bottom:1px solid #bfc8c0}th{font-size:13px;color:#41534e}td:first-child,th:first-child{text-align:left;font-weight:700}
+tbody tr{cursor:pointer}tbody tr:hover{background:#e4e6dc}tbody tr.on{background:#144e43;color:white}tbody tr:focus-visible{outline:3px solid #bd571b;outline-offset:-3px}
+#hint,footer{color:#465650;font-size:14px}article{display:grid;gap:clamp(16px,2.5vw,38px);grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);margin:32px 0}
+#screen{display:block;background:#182622;width:100%;aspect-ratio:16/9}img{height:100%;width:100%;display:block;object-fit:contain}
+button{border:1px solid #a4b6ab;color:#18342f;background:none;font:inherit;cursor:pointer;border-radius:3px;padding:4px 9px;line-height:1.4}
+button[aria-pressed=true],button:hover{color:white;background:#144e43;border-color:#144e43}.controls{gap:6px;margin-top:10px}aside{min-width:0;border-top:1px solid #6e8f84}
+#bars{display:flex;align-items:end;gap:3px;height:110px;border-bottom:1px solid #78968c;padding-top:8px;margin:8px 0}#bars button{flex:1;min-width:2px;background:#bf5e31;border:0;padding:0;border-radius:1px 1px 0 0}
+#bars button[aria-pressed=true]{background:#134c42;outline:2px solid #134c42;outline-offset:1px}#bars button:hover{background:#81401e}
+#inspect{font-variant-numeric:tabular-nums;min-height:85px}#chain{line-height:1.9;font-size:14px}footer{border-top:1px solid #9dad9f;padding-top:14px}
+@media(max-width:900px){article{grid-template-columns:1fr}th,td{padding:7px}header small{letter-spacing:.04em}}
+</style>
+<main>
+<header><small>TURA FAST　 /　 GPT-6.3 ASTRA　 /　 MUST × ENERGYFY　 /　 D3-260</small>
+<h1>同一个展台，五轮独立交付</h1>
+<p id="summary">@@SUBTITLE@@</p></header>
+<div class="table"><table><thead><tr><th>轮次</th><th>参照</th><th>分:秒</th><th>等价美元</th><th>请求 / 命令</th><th>总 token</th><th>未缓存输入</th><th>命中率</th><th>时间变化</th><th>费用变化</th><th>决策</th></tr></thead>
+<tbody>@@TABLE@@</tbody></table></div>
+<p id="hint">选择一轮查看工程与调用链。以最近保留版为参照，耗时或费用增加超过 5% 就回滚。BASE 为上次 Balanced 历史记录，51 分 09 秒，约 $9.92，有 3 次调用缺用量。</p>
+<article><section><a id="screen" target="_blank" rel="noopener"><img id="hero" alt="展台效果图"></a><div id="pics" class="controls"></div><nav id="links"></nav></section>
+<aside><h2 id="title"></h2><div id="facts"></div><p id="review"></p>
+<div class="kicker">每次请求的未缓存输入 · 选择柱形查看步骤</div>
+<div id="bars"></div><div id="inspect"><b id="meter"></b><div id="chain"></div></div></aside></article>
+<footer><nav><a href="summary.csv">下载五轮统计</a><a href="PROTOCOL.md">测试口径</a><a href="base/calls.csv">历史请求明细</a><a href="https://developers.openai.com/codex/pricing/">Codex 费率</a></nav>
+<p>按每百万 token 未缓存输入 $8、缓存输入 $0.40、输出 $40 计算。推理已包含在输出中。统计覆盖 Tura 运行过程，未包含准备、编译与独立验收。订阅实际扣费未知。命中率采用累计口径，单轮样本无法分离服务负载、模型生成和渲染方案的影响。</p>
+<p>柱高按本轮最高未缓存量缩放。步骤来自实际命令记录，同一组可以含多条命令，写操作仍可能串行。上下文前缀是否保留是本地比对结果，无法直接判断服务端缓存淘汰原因。</p></footer>
+</main>
+<script>
+const data=@@DATA@@,q=id=>document.getElementById(id);
+const rows=Array.from(document.querySelectorAll('tbody tr'));
+function activate(container,index){Array.from(q(container).children).forEach((el,i)=>el.setAttribute('aria-pressed',i===index))}
+function button(id,title,fn){let b=document.createElement('button');b.textContent=title;b.onclick=fn;q(id).appendChild(b);return b}
+function show(i){
+ const item=data[i]; rows.forEach((row,j)=>row.classList.toggle('on',j===i));
+ for(const id of ['pics','links','bars'])q(id).replaceChildren();
+ q('title').textContent=item.name+'　'+item.decision;q('facts').textContent=item.summary;q('review').textContent=item.note;
+ item.pics.forEach(([path,name],j)=>button('pics',name,()=>{q('hero').src=path;q('hero').alt=item.name+' '+name;q('screen').href=path;activate('pics',j)}));
+ q('pics').firstChild?.click();
+ item.links.forEach(([path,name])=>{let a=document.createElement('a');a.href=path;a.textContent=name;a.target='_blank';a.rel='noopener';q('links').appendChild(a)});
+ const high=Math.max(1,...item.calls.map(c=>Number(c[3])));
+ const labels={apply_patch:'改文件',read_media:'看样图',task_status:'任务状态',shell:'运行',status_or_list:'查看状态'};
+ item.calls.forEach(([idx,total,hit,miss,chain,status,prefix,fail],k)=>{
+   let title='请求 '+idx+' · '+(miss?Number(miss).toLocaleString()+' 未缓存':'用量缺失');
+   let b=button('bars','',()=>{
+     activate('bars',k);q('meter').textContent=title+(total?' / '+Number(total).toLocaleString()+' 输入':'')+(prefix==='False'?' · 前缀有变化':'')+(Number(fail)?' · 命令错误 '+fail:'');
+     let groups=[];for(let pair of chain.split(' ').filter(Boolean)){let [step,op]=pair.split('/');if(groups.at(-1)?.id!==step)groups.push({id:step,actions:[]});groups.at(-1).actions.push(labels[op]||op)}
+     q('chain').textContent=groups.map(g=>g.id+' ['+g.actions.join(' + ')+']').join(' → ')||'本次未记录批处理命令';
+   }); b.title=title;b.setAttribute('aria-label',title);b.style.height=Math.max(4,100*Number(miss)/high)+'%';
+ });
+ q('bars').children[0]?.click();
+}
+rows.forEach((r,i)=>{r.tabIndex=0;r.onclick=()=>show(i);r.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();show(i)}}});
+show(@@SELECTED@@);
+</script></html>

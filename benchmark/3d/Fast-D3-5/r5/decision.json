@@ -1,0 +1,33 @@
+{
+  "round": "r5",
+  "parent": "r3",
+  "tests": {
+    "matched": true,
+    "finished": true,
+    "model": true,
+    "manual": true,
+    "meter": true,
+    "no_audit_errors": true,
+    "native": true,
+    "views": true,
+    "archive": true,
+    "drawings": true,
+    "documents": true,
+    "repro": true,
+    "tour": true
+  },
+  "failed": [],
+  "changes": {
+    "seconds": 0.44845420397160973,
+    "usd": -0.024609418044756803,
+    "total": 0.11932000435645995,
+    "uncached": -0.11838879577216954
+  },
+  "regressions": [
+    "seconds"
+  ],
+  "keep": false,
+  "kept": "r3",
+  "review": "去重手册目录，允许一个脚本完成确定步骤，保留原始回放字节格式。86 条命令零报错，未缓存输入和费用最低。第 16 次仍有 29,385 未命中。鸟瞰遮挡已修复。12 张 Cycles 图、11+1 页和 480 帧通过。南通道 1.34 m，驻足时局部仅余 0.79 m，正面字色偏淡。静帧拖长交付，按时间门槛回到 R3。",
+  "unmetered": 0
+}

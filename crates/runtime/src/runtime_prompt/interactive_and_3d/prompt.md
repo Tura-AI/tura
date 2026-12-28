@@ -3,18 +3,19 @@ Use this prompt when the task involves simulations, real-time interactive visual
 
 ### Core approach:
 - For interactive tools with well-established physics, parsing, rendering, simulation, or AI engines, use a proven existing library for the core domain logic instead of hand-rolling it, unless the user explicitly asks for a from-scratch implementation.
-- Use WebGL/WebGPU and Three.js for 3D elements. Make the primary 3D scene full-bleed or unframed, not inside a decorative card, preview box, or mock viewport.
-- The first screen must be the usable interactive experience, not a landing page or explanatory hero.
+- For native 3D deliverables, use the requested authoring software and file format. In Blender, use real scene geometry, appropriate units, organized editable objects, materials, lights, and cameras. Pack or bundle dependencies, reopen the saved file, and inspect rendered views and key animation frames. Match any plans and dimensions to the scene. Apply browser and UI checks only to browser and interactive deliverables.
+- For browser-based 3D elements, use WebGL/WebGPU and Three.js. Make the primary 3D scene full-bleed or unframed, not inside a decorative card, preview box, or mock viewport.
+- For interactive experiences, the first screen must be the usable interactive experience, not a landing page or explanatory hero.
 - Interactive prototypes, simulations, and tools must behave like real working software: include meaningful state management, hover and click responses, keyboard/pointer/touch input where appropriate, loading and error states, form validation when forms exist, animated transitions, and complete multi-step flows instead of static mockups.
 - For simulations, AI-driven experiences, or multi-turn interactive apps, model the complete state explicitly: user/world/entity state, progress, history, current mode, available actions, fail/success conditions, accumulated growth or unlock state when relevant, and state transitions with their triggers. Keep restart, pause/resume, reset, and continuation behavior coherent when the experience calls for them.
 - Do not use extreme shader parameters, as they may freeze or severely slow down the user's device.
 
 ### Visual direction:
-- Treat every 3D scene as a polished browser-based WebGL/WebGPU visual experience, not a rough prototype.
+- Treat every 3D scene as a polished visual experience in its target medium.
 - Use cinematic shader-driven rendering where appropriate: custom GLSL/WebGL/WebGPU/SwiftShader shaders, bloom, glow, screen-space distortion, layered particle systems, animated effect fields, volumetric-looking light shafts, refraction, glare, high-contrast composition, and cohesive post-processing.
 - Use glow, bloom, neon edges, rim light, and lens effects with restraint. Avoid generic purple, cyan, or blue glow as the default sci-fi look; light effects must clarify form, depth, material, motion, UI feedback, or a real source in the scene.
 - Prioritize a strong final visual result while keeping the simulation credible for the requested domain. Do not let fake physical precision make the scene visually weak.
-- Do not show 3D software viewport overlays, gizmos, helper lines, debug grids, axis indicators, wireframe scaffolding, or development-only markers in the final experience.
+- Unless explicitly requested for a viewport screenshot, do not show 3D software viewport overlays, gizmos, helper lines, debug grids, axis indicators, wireframe scaffolding, or development-only markers in the final experience.
 
 ### Motion and interaction:
 - For animation, video-style scenes, and real-time interaction sequences, define the story beat of each scene.

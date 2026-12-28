@@ -200,6 +200,10 @@ tura exec --goal "Finish this task and stop when task_status is done"
 echo "Summarize the architecture" | tura exec --json
 ```
 
+For long-running local jobs, set `TURA_EXEC_TIMEOUT_SECS` to a positive integer
+before launching `tura exec`. The default is 900 seconds. This controls the
+router socket read timeout or, with `--embedded`, the worker time limit.
+
 ## Session commands
 
 Session commands inspect and modify gateway sessions.

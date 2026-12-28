@@ -36,7 +36,7 @@ This page maps each control to the place that actually persists it.
 | --- | --- | --- | --- |
 | Selected model | `model`, with derived `active_provider` and `active_model` in `<workspace>/.tura/config.conf` | Any selected `provider/model` pair | Selects the model used for workspace prompt execution. |
 | Active agent | `active_agent` in `<workspace>/.tura/config.conf` | Any discovered agent id | Selects the default agent used for workspace prompt execution. |
-| Reasoning effort | `model_variant` in `<workspace>/.tura/config.conf` | `low`, `medium`, `high`, `xhigh`, `max` | Sets the model reasoning-effort variant for workspace prompts. `max` is sent only to GPT-5.6 models and maps to `xhigh` for older models. |
+| Reasoning effort | `model_variant` in `<workspace>/.tura/config.conf` | `low`, `medium`, `high`, `xhigh`, `max` | Sets the model reasoning-effort variant for workspace prompts. GPT-5.6, the listed GPT-6 models and Claude 5.5 support `max`. Older GPT models receive `xhigh`. |
 | Priority routing | `model_acceleration_enabled` in `<workspace>/.tura/config.conf` | `true`, `false` | Enables priority/accelerated routing where the selected provider supports it. |
 
 ## Model tier settings

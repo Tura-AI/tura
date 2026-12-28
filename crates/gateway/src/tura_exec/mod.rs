@@ -26,6 +26,16 @@ pub fn main() {
     }
 }
 
+/// Preserve the CLI's 15 minute default for both transports.
+fn runtime_timeout() -> std::time::Duration {
+    let seconds = std::env::var("TURA_EXEC_TIMEOUT_SECS")
+        .ok()
+        .and_then(|s| s.parse::<u64>().ok())
+        .filter(|&seconds| seconds > 0)
+        .unwrap_or(900);
+    std::time::Duration::from_secs(seconds)
+}
+
 fn run() -> Result<i32, String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if wants_help(&args) {

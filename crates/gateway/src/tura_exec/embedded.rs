@@ -13,7 +13,6 @@ use super::cli::CliConfig;
 use super::output::{write_jsonl, write_last_message, write_turn_log_stderr};
 use super::router::worker_env_from_current_process;
 
-const RUNTIME_TIMEOUT: Duration = Duration::from_secs(900);
 const RUNTIME_POLL_INTERVAL: Duration = Duration::from_millis(50);
 
 pub(crate) fn run_via_runtime_worker(
@@ -92,11 +91,12 @@ pub(crate) fn run_via_runtime_worker(
         .ok_or_else(|| "runtime worker stderr is unavailable".to_string())?;
     let stdout_reader = std::thread::spawn(move || read_pipe(stdout));
     let stderr_reader = std::thread::spawn(move || read_pipe(stderr));
+    let timeout = super::runtime_timeout();
     let started = Instant::now();
     let status = loop {
         match child.try_wait() {
             Ok(Some(status)) => break status,
-            Ok(None) if started.elapsed() < RUNTIME_TIMEOUT => {
+            Ok(None) if started.elapsed() < timeout => {
                 std::thread::sleep(RUNTIME_POLL_INTERVAL);
             }
             Ok(None) => {
@@ -106,7 +106,7 @@ pub(crate) fn run_via_runtime_worker(
                 let stderr = join_pipe(stderr_reader, "stderr")?;
                 return Err(format!(
                     "runtime worker timed out after {} seconds{}",
-                    RUNTIME_TIMEOUT.as_secs(),
+                    timeout.as_secs(),
                     stderr_suffix(&stderr)
                 ));
             }

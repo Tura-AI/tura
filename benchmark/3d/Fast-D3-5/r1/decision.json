@@ -1,0 +1,31 @@
+{
+  "round": "r1",
+  "parent": "base",
+  "tests": {
+    "matched": true,
+    "finished": true,
+    "model": true,
+    "manual": true,
+    "meter": true,
+    "no_audit_errors": true,
+    "native": true,
+    "views": true,
+    "archive": true,
+    "drawings": true,
+    "documents": true,
+    "repro": true,
+    "tour": true
+  },
+  "failed": [],
+  "changes": {
+    "seconds": -0.12674501251576076,
+    "usd": -0.5985815717795274,
+    "total": -0.7660185981118116,
+    "uncached": -0.7301188562455875
+  },
+  "regressions": [],
+  "keep": true,
+  "kept": "r1",
+  "review": "手册与工具首轮预载，20 个多步批次。第 2 次调用前重复插入工作区和环境消息，第 9 次前缀完整但仅命中 35,295。5 项命令错误含 OCR、非标准头、缺图、临时路径和超时。重开 13 机位和 11 张打包图，12 图和 480 帧均验证，11+1 页 PDF 可读。南侧净宽 1.281 m，电视旁局促，视频光照简化。",
+  "unmetered": 0
+}
