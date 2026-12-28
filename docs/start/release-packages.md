@@ -6,7 +6,7 @@ one package type; you normally do not need to download all of them.
 ## Release notes
 
 The current release is
-[Tura 0.1.37](https://github.com/Tura-AI/tura/blob/v0.1.37/docs/changelog/0.1.37.md).
+[Tura 0.1.38](https://github.com/Tura-AI/tura/blob/v0.1.38/docs/changelog/0.1.38.md).
 The repository [changelog](../../CHANGELOG.md) links to notes for every
 published version.
 
@@ -58,6 +58,9 @@ Extract the archive, then run `target/release/tura` on Linux or macOS, or
 `target\release\tura.exe` on Windows.
 
 ## npm packages
+
+Version 0.1.38 is distributed through GitHub Releases. Use the full archive
+above for this version. The npm registry has a separate release schedule.
 
 For the simplest CLI installation with npm:
 
