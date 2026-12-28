@@ -149,7 +149,7 @@ fn sqlite_error_details(error: &anyhow::Error) -> Option<(ErrorCode, i32)> {
         cause
             .downcast_ref::<rusqlite::Error>()
             .and_then(rusqlite::Error::sqlite_error)
-            .map(|error| (error.code, error.extended_code))
+            .map(|error| (error.code, error.extended_code.get()))
     })
 }
 
