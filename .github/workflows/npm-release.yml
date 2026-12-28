@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "npm-release/**"
+      - "github-release/v*"
     tags:
       - "v*"
       - "release*"
@@ -26,12 +27,18 @@ env:
 jobs:
   validate-release:
     name: Validate release tag
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || startsWith(github.ref, 'refs/heads/github-release/v')
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      source: ${{ steps.version.outputs.source }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Verify release tag matches package version
+        id: version
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -40,15 +47,31 @@ jobs:
           }
           $version = node -p "JSON.parse(require('fs').readFileSync('package.json', 'utf8')).version"
           $allowedTags = @("v$version", "release$version", "release-$version", "release-v$version")
-          if ($env:GITHUB_REF_NAME -notin $allowedTags) {
+          $tag = $env:GITHUB_REF_NAME
+          $source = $env:GITHUB_SHA
+          if ($env:GITHUB_REF_TYPE -eq 'branch') {
+            if ($tag -cne "github-release/v$version") { throw "Invalid GitHub release branch." }
+            $tag = "v$version"
+            # Keep the release orchestration commit off the published tag.
+            $source = git log -1 --format=%H -- . ':(exclude).github/workflows/npm-release.yml'
+            if (!$source) { throw "Missing release source." }
+            git diff --exit-code $source HEAD -- . ':(exclude).github/workflows/npm-release.yml'
+            if (!(Test-Path "docs/changelog/$version.md")) { throw "Missing release notes." }
+            if (git tag --list $tag) { throw "Release tag $tag already exists." }
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "source=$source" >> $env:GITHUB_OUTPUT
+          if ($tag -notin $allowedTags) {
             throw "Release tag $env:GITHUB_REF_NAME must match package version $version`: $($allowedTags -join ', ')."
           }
       - name: Node setup
+        if: github.ref_type == 'tag'
         uses: actions/setup-node@v7
         with:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
       - name: Install pinned npm
+        if: github.ref_type == 'tag'
         shell: pwsh
         run: |
           $npmCliRoot = Join-Path $env:RUNNER_TEMP "npm-cli"
@@ -56,6 +79,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           (Join-Path $npmCliRoot "node_modules/.bin") | Out-File -FilePath $env:GITHUB_PATH -Append
       - name: Validate npm trusted publishing before platform builds
+        if: github.ref_type == 'tag'
         shell: bash
         run: |
           set -o pipefail
@@ -76,12 +100,14 @@ jobs:
 
   build-platform:
     name: Build ${{ matrix.package }}
+    permissions:
+      contents: read
     needs: validate-release
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || startsWith(github.ref, 'refs/heads/github-release/v')
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     env:
-      TURA_NPM_RELEASE_TAG: ${{ github.ref_name }}
+      TURA_NPM_RELEASE_TAG: ${{ needs.validate-release.outputs.tag }}
     strategy:
       fail-fast: false
       matrix:
@@ -105,6 +131,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate-release.outputs.source }}
 
       - name: Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -189,7 +217,7 @@ jobs:
           if ($tauriEntries.Count -gt 0) {
             throw "npm platform package contains Tauri desktop artifacts: $($tauriEntries -join ', ')"
           }
-          $releaseArchives = @(Get-ChildItem -LiteralPath release -Filter "tura-$env:GITHUB_REF_NAME-*" -File)
+          $releaseArchives = @(Get-ChildItem -LiteralPath release -Filter "tura-$env:TURA_NPM_RELEASE_TAG-*" -File)
           if ($releaseArchives.Count -ne 1) {
             throw "Expected one platform release archive; found $($releaseArchives.Count)."
           }
@@ -213,6 +241,53 @@ jobs:
           name: npm-${{ matrix.package }}
           path: release/publish/*
           if-no-files-found: error
+
+  github-release-only:
+    name: Publish verified installers to GitHub Releases
+    if: startsWith(github.ref, 'refs/heads/github-release/v')
+    needs: [validate-release, build-platform]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate-release.outputs.source }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: npm-tura-*
+          path: release-assets
+          merge-multiple: true
+      - name: Verify downloads in a draft before publication
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.validate-release.outputs.tag }}
+          SOURCE: ${{ needs.validate-release.outputs.source }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          notes="$PWD/docs/changelog/$version.md"
+          cd release-assets
+          files=(tura-{linux-x64,darwin-x64,darwin-arm64,win32-x64}-"$version".tgz
+                 tura-"$TAG"-{linux-x64,macos-x64,macos-arm64}.tar.gz tura-"$TAG"-windows-x64.zip
+                 tura-gui-only-"$TAG"-{linux-x64.AppImage,linux-x64.deb,linux-x64.rpm,macos-x64.dmg,macos-arm64.dmg,windows-x64-setup.exe,windows-x64.msi})
+          for file in "${files[@]}"; do test -s "$file" || { echo "Missing $file"; exit 1; }; done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --target "$SOURCE" \
+            --title "$TAG" --notes-file "$notes" "${files[@]}" SHA256SUMS.txt
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -e --arg tag "$TAG" '.[] | select(.tag_name == $tag and .draft)' > "$RUNNER_TEMP/draft.json"
+          jq -e --arg sha "$SOURCE" '.target_commitish == $sha and (.assets | length == 16)' "$RUNNER_TEMP/draft.json"
+          for file in "${files[@]}" SHA256SUMS.txt; do
+            digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            jq -e --arg file "$file" --arg digest "$digest" \
+              'any(.assets[]; .name == $file and .state == "uploaded" and .digest == $digest)' "$RUNNER_TEMP/draft.json"
+          done
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --draft=false --latest
 
   publish-platform:
     name: Publish platform npm packages
