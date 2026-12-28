@@ -121,6 +121,23 @@ def get(url, path):
         return json.load(r)
 
 
+def check_startup(url, label):
+    # The native client connects before its workspace and settings finish
+    # loading. Measure this period separately from steady-state CLI traffic.
+    latencies = []
+    pids = set()
+    for _ in range(6):
+        start = time.monotonic()
+        health = get(url, "/global/health")
+        latencies.append(round(1000 * (time.monotonic() - start)))
+        check(health["healthy"] is True, f"{label} unhealthy during startup")
+        pids.add(health.get("pid"))
+        time.sleep(1)
+    report(f"{label} gateway PIDs {pids}, startup health latency (ms) {latencies}")
+    check(len(pids) == 1, f"{label} gateway process changed during startup")
+    return pids.pop()
+
+
 def wait_event(trace, process, event, seconds=45):
     until = time.monotonic() + seconds
     while time.monotonic() < until:
@@ -174,15 +191,23 @@ def verify():
                         wait_event(trace, proc, "second_instance_received")
                         wait_event(trace, proc, "window_restored")
                         report(f"{label} second launch returned to the original process")
+                    pid = check_startup(active, label)
                     for group in ["agent", "persona", "provider"]:
-                        data = json.loads(subprocess.check_output(
+                        result = subprocess.run(
                             [cli, "--gateway-url", active, group, "list", "--json"],
-                            cwd=BIN, env=env, timeout=30))
+                            cwd=BIN, env=env, timeout=30, capture_output=True)
+                        if result.returncode:
+                            report(f"{label} {group} exit {result.returncode}: {result.stderr[:500]}")
+                            check_startup(active, label + "-after-error")
+                            raise RuntimeError(f"{label} {group} CLI operation failed")
+                        data = json.loads(result.stdout)
                         check(len(data["all"]) > 0 if group == "provider" else len(data) == 3,
                               f"Unexpected {group} catalog")
                     for _ in range(30):
                         check(proc.poll() is None, "GUI process exited")
-                        check(get(active, "/global/health")["healthy"] is True, "Unhealthy gateway")
+                        health = get(active, "/global/health")
+                        check(health["healthy"] is True and health.get("pid") == pid,
+                              "Gateway health or PID changed")
                         tools = get(active, "/tool")
                         check(len(tools) == 9 and all(t["enabled"] and t.get("state") != "Unavailable"
                               for t in tools), "Tool registry failed")
