@@ -104,9 +104,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
-            package: tura-darwin-arm64
-            install: sh scripts/install.sh --environment-only
+          - runner: macos-15-intel
+            package: tura-darwin-x64
+            # PyMuPDF 2.3 has no Intel Mac wheel and its source build reports
+            # "pymupdf-lite". Use the last macOS x64 wheel for Python 3.12.
+            install: |
+              echo 'PyMuPDF==1.28.2' > "$RUNNER_TEMP/macos-intel-constraints.txt"
+              UV_CONSTRAINT="$RUNNER_TEMP/macos-intel-constraints.txt" sh scripts/install.sh --environment-only
             build: sh scripts/build-release.sh
 
     steps:
@@ -230,6 +234,7 @@ jobs:
     timeout-minutes: 115
     env:
       PREVIOUS_RUN: "52213871463"
+      ARM_RUN: "52216073099"
     permissions:
       contents: write
       actions: read
@@ -239,27 +244,29 @@ jobs:
           ref: ${{ needs.validate-release.outputs.source }}
           persist-credentials: false
           fetch-depth: 0
-      - name: Verify the source and passed jobs from the first build
+      - name: Verify the source and successful installation tests for each reused build
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ needs.validate-release.outputs.source }}
         run: |
           set -euo pipefail
-          api="repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS_RUN"
-          run="$(gh api "$api")"
-          jq -e --arg ref "$GITHUB_REF_NAME" '.path == ".github/workflows/npm-release.yml" and .event == "push" and .head_branch == $ref' <<<"$run"
-          head="$(jq -r '.head_sha' <<<"$run")"
-          test "$(git log -1 --format=%H "$head" -- . ':(exclude).github/workflows/npm-release.yml')" = "$SOURCE"
-          git diff --exit-code "$SOURCE" "$head" -- . ':(exclude).github/workflows/npm-release.yml'
-          for pkg in tura-linux-x64 tura-win32-x64 tura-darwin-x64; do
+          for pkg in tura-linux-x64 tura-win32-x64 tura-darwin-arm64; do
+            run_id="$PREVIOUS_RUN"
+            if [[ "$pkg" == tura-darwin-arm64 ]]; then run_id="$ARM_RUN"; fi
+            api="repos/$GITHUB_REPOSITORY/actions/runs/$run_id"
+            run="$(gh api "$api")"
+            jq -e --arg ref "$GITHUB_REF_NAME" '.path == ".github/workflows/npm-release.yml" and .event == "push" and .head_branch == $ref' <<<"$run"
+            head="$(jq -r '.head_sha' <<<"$run")"
+            test "$(git log -1 --format=%H "$head" -- . ':(exclude).github/workflows/npm-release.yml')" = "$SOURCE"
+            git diff --exit-code "$SOURCE" "$head" -- . ':(exclude).github/workflows/npm-release.yml'
             while true; do
               job="$(gh api "$api/jobs?per_page=100" | jq -e --arg name "Build $pkg" '[.jobs[] | select(.name == $name)] | select(length == 1) | .[0]')"
               if jq -e '.status == "completed"' <<<"$job" >/dev/null; then
                 jq -e '.conclusion == "success" and any(.steps[]; .name == "Verify npm install uses local platform package" and .conclusion == "success")' <<<"$job"
                 break
               fi
-              echo "Waiting for Build $pkg in run $PREVIOUS_RUN"
+              echo "Waiting for Build $pkg in run $run_id"
               sleep 45
             done
             gh api "$api/artifacts" | jq -e --arg name "npm-$pkg" --arg sha "$head" \
@@ -271,6 +278,12 @@ jobs:
           path: release-assets
           merge-multiple: true
           run-id: ${{ env.PREVIOUS_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-tura-darwin-arm64
+          path: release-assets
+          run-id: ${{ env.ARM_RUN }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
@@ -287,6 +300,7 @@ jobs:
           set -euo pipefail
           version="${TAG#v}"
           notes="$PWD/docs/changelog/$version.md"
+          printf '\n\nOn Intel Macs, use `python3 -m pip install PyMuPDF==1.28.2` in the Python environment used for optional PDF reading. This version provides an Intel Mac wheel.\n' >> "$notes"
           cd release-assets
           files=(tura-{linux-x64,darwin-x64,darwin-arm64,win32-x64}-"$version".tgz
                  tura-"$TAG"-{linux-x64,macos-x64,macos-arm64}.tar.gz tura-"$TAG"-windows-x64.zip
