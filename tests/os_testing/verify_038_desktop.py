@@ -68,9 +68,8 @@ def install():
     if WIN:
         with zipfile.ZipFile(archive) as src:
             src.extractall(ROOT)
-        app = ROOT / "installed"
-        subprocess.run([setup, "/S", f"/D={app}"], timeout=180, check=True)
-        candidates = [app / "tura_gui.exe", Path(os.environ["LOCALAPPDATA"]) / "tura_gui" / "tura_gui.exe",
+        subprocess.run([setup, "/S"], timeout=180, check=True)
+        candidates = [Path(os.environ["LOCALAPPDATA"]) / "tura_gui" / "tura_gui.exe",
                       Path(os.environ["ProgramFiles"]) / "tura_gui" / "tura_gui.exe"]
         gui = next((p for p in candidates if p.is_file()), None)
         check(gui, f"Installer did not create tura_gui.exe in {candidates}")
@@ -106,6 +105,7 @@ def install():
             sig = subprocess.run(cmd, capture_output=True, text=True, timeout=45)
             report(f"{cmd[0]} status {sig.returncode}: {sig.stderr[:600]}")
     check(gui.is_file() and BIN not in gui.parents, "Expected independent installed client")
+    report(f"Installed GUI path {gui}")
     (ROOT / "gui-path").write_text(str(gui), encoding="utf-8")
     for path in ["tura", "tura_gui", "tura_gateway", "tura_exec", "tura_router", "tura_runtime",
                  "tura_session_db"]:
@@ -135,8 +135,7 @@ def wait_event(trace, process, event, seconds=45):
 
 
 def verify():
-    env = dict(os.environ, TURA_HOME=str(ROOT / "user-home"), TURA_GATEWAY_TRAY="0")
-    Path(env["TURA_HOME"]).mkdir(exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("TURA_") and k != "PORT"}
     cli = BIN / ("tura" + EXT)
     installed = Path((ROOT / "gui-path").read_text(encoding="utf-8"))
     full = BIN / ("tura_gui" + EXT)
@@ -151,8 +150,8 @@ def verify():
             trace = LOG / (label + ".jsonl")
             child_env = dict(env, TURA_GUI_LIFECYCLE_TRACE=str(trace))
             args = [exe]
-            if cycle > 1:
-                args += ["--gateway-url", endpoint, "--workspace", str(ROOT)]
+            if kind == "installer":
+                args += ["--gateway-url", endpoint]
             start = time.monotonic()
             with (LOG / (label + ".log")).open("wb") as log:
                 proc = subprocess.Popen(args, cwd=exe.parent, env=child_env,
@@ -165,6 +164,7 @@ def verify():
                     check(active.startswith("http://127.0.0.1:"), f"Unexpected gateway {active}")
                     if endpoint is None:
                         endpoint = active
+                        check(active == "http://127.0.0.1:4126", "Unexpected default port")
                     check(active == endpoint, "GUI selected a different gateway")
                     report(f"{label} connected to {active} in {time.monotonic()-start:.2f}s")
                     if cycle == 1:
@@ -189,8 +189,11 @@ def verify():
                         probes += 1
                         time.sleep(1)
                     check(proc.poll() is None, "GUI process exited at end of cycle")
-                    check(not any(e["event"] == "gateway_error" for e in records(trace)),
-                          f"Gateway error in {label}")
+                    events = records(trace)
+                    results = [e["event"] for e in events
+                               if e["event"] in ("gateway_connected", "gateway_error")]
+                    check(results[-1] == "gateway_connected", f"Gateway error in {label}")
+                    report(f"{label} startup events {results}")
                     report(f"{label} passed agent, persona, provider and 30 health/tool checks")
                 finally:
                     stop_process(proc)

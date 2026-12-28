@@ -1,4 +1,4 @@
-name: Verify published Tura v0.1.38 desktop downloads
+name: Verify desktop downloads with default installation paths
 on:
   push:
     branches: [verify/v0.1.38-desktop]
