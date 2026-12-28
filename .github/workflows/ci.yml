@@ -304,7 +304,8 @@ jobs:
 
   tui-tests:
     name: TUI Unit And E2E
-    runs-on: ubuntu-latest
+    # The locked Playwright release has Chromium builds for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: quality
     steps:
@@ -368,7 +369,8 @@ jobs:
 
   gui-tests:
     name: GUI Check Unit And E2E
-    runs-on: ubuntu-latest
+    # Match the platform supported by the pinned Python Playwright release.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     needs: quality
     steps:
