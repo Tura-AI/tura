@@ -94,6 +94,11 @@ pub(crate) fn process_manas_internal(
     if let Some(commands) = agent_commands.as_ref() {
         session.record_session_capabilities(commands.iter().map(String::as_str));
     }
+    // A dedicated worker can start with the requested manuals and their tools
+    // already present. Avoid changing the tool schema after the first request.
+    if let Ok(types) = std::env::var("TURA_INITIAL_TASK_TYPES") {
+        runtime_prompt_manual::seed_initial_manuals(session, &types)?;
+    }
     session.transition(SessionState::Running, Utc::now())?;
     persist_session_checkpoint(&mut session_delta_writer, session, "running")?;
 
@@ -903,6 +908,11 @@ fn messages_with_initial_context_prefix(
     session_messages: Vec<serde_json::Value>,
     _original_user_task: &str,
 ) -> Vec<serde_json::Value> {
+    // On a fresh append-only session the complete initial transcript is
+    // already present. Resume/compaction can still need the fallback below.
+    if session_messages.starts_with(initial_messages) {
+        return session_messages;
+    }
     let mut messages = initial_messages
         .iter()
         .filter(|message| {
@@ -1100,6 +1110,19 @@ mod tests {
     use std::sync::Mutex;
 
     static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn initial_context_prefix_is_not_repeated_for_a_full_transcript() {
+        let initial = vec![
+            json!({"role":"developer","content":"snapshot"}),
+            json!({"role":"developer","content":"environment"}),
+            json!({"role":"user","content":"make scene"}),
+        ];
+        let mut logged = initial.clone();
+        logged.push(json!({"role":"system","content":"manual"}));
+        let result = messages_with_initial_context_prefix(&initial, logged.clone(), "make scene");
+        assert_eq!(result, logged);
+    }
 
     #[test]
     fn initial_context_prefix_keeps_only_developer_prefix_without_replaying_history() {

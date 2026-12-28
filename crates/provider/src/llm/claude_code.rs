@@ -429,14 +429,34 @@ fn build_payload(model: &str, messages: &[Value], options: &CallOptions, oauth: 
     // (e.g. opus-4-8) reject it as a deprecated parameter, and the runtime
     // always supplies one. Extended thinking is the only sampling control we
     // pass through.
-    if let Some(budget) = thinking_budget(options, max_tokens) {
+    let adaptive = matches!(
+        model,
+        "claude-opus-5-5" | "claude-sonnet-5-5" | "claude-haiku-5-5"
+    );
+    if adaptive {
+        let effort = options
+            .reasoning_effort
+            .as_deref()
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase();
+        let level = match effort.as_str() {
+            "none" | "minimal" => Some("low"),
+            "highest" => Some("xhigh"),
+            "low" | "medium" | "high" | "xhigh" | "max" => Some(effort.as_str()),
+            _ => None,
+        };
+        if let Some(level) = level {
+            payload.insert("output_config".to_string(), json!({"effort": level}));
+        }
+    } else if let Some(budget) = thinking_budget(options, max_tokens) {
         payload.insert(
             "thinking".to_string(),
             json!({ "type": "enabled", "budget_tokens": budget }),
         );
     }
 
-    if let Some(top_p) = options.top_p {
+    if let Some(top_p) = options.top_p.filter(|_| !adaptive) {
         payload.insert("top_p".to_string(), json!(top_p));
     }
     if let Some(stop) = stop_sequences(options.stop.as_ref()) {

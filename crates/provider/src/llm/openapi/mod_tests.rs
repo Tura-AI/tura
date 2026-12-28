@@ -6,13 +6,7 @@ use crate::tura_llm::CallOptions;
 use serde_json::json;
 use std::io::{Read, Write};
 use std::net::TcpListener;
-use std::sync::{mpsc, OnceLock};
-use tokio::sync::Mutex;
-
-async fn codex_endpoint_env_lock() -> tokio::sync::MutexGuard<'static, ()> {
-    static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
-    LOCK.get_or_init(|| Mutex::new(())).lock().await
-}
+use std::sync::mpsc;
 
 #[test]
 fn openai_compatible_chat_messages_preserve_native_roles() {
@@ -210,6 +204,8 @@ fn provider_payload_maps_highest_reasoning_to_xhigh() {
 fn provider_payload_keeps_max_reasoning_for_gpt_6_and_5_6_families() {
     let messages = vec![json!({"role": "user", "content": "ping"})];
     let options = CallOptions {
+        top_p: Some(0.7),
+        temperature: Some(0.2),
         reasoning_effort: Some("max".to_string()),
         ..CallOptions::default()
     };
@@ -217,6 +213,11 @@ fn provider_payload_keeps_max_reasoning_for_gpt_6_and_5_6_families() {
     for model in [
         "gpt-6-sol",
         "gpt-6-astra",
+        "gpt-6.3-astra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-sol",
+        "gpt-6.1-terra",
         "gpt-6-luna",
         "gpt-5.6-sol",
         "gpt-5.6-terra",
@@ -227,8 +228,29 @@ fn provider_payload_keeps_max_reasoning_for_gpt_6_and_5_6_families() {
 
         assert_eq!(chat_payload["reasoning_effort"], "max", "chat {model}");
         assert_eq!(codex_payload["reasoning"]["effort"], "max", "codex {model}");
-        if model.starts_with("gpt-6-") {
+        if model.starts_with("gpt-6") {
+            let responses =
+                build_responses_payload_for_provider("openai", model, &messages, &options);
+            assert_eq!(responses["reasoning"]["effort"], "max");
+            assert_eq!(responses["model"], model);
+            assert!(responses.get("temperature").is_none());
+            assert!(chat_payload.get("top_p").is_none());
             assert!(chat_payload.get("temperature").is_none(), "chat {model}");
+        }
+    }
+}
+
+#[test]
+fn gpt_6_uses_low_for_unsupported_minimum_efforts() {
+    for effort in ["none", "minimal"] {
+        let options = CallOptions {
+            reasoning_effort: Some(effort.to_string()),
+            ..CallOptions::default()
+        };
+        let user = vec![json!({"role": "user", "content": "ping"})];
+        for model in ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol"] {
+            let payload = build_codex_oauth_payload(model, &user, &options);
+            assert_eq!(payload["reasoning"]["effort"], "low");
         }
     }
 }
@@ -622,7 +644,7 @@ fn metrics_read_minimax_anthropic_cache_usage_fields() {
 
 #[tokio::test]
 async fn codex_oauth_call_sends_responses_reasoning_and_acceleration() {
-    let _env_guard = codex_endpoint_env_lock().await;
+    let _env_guard = crate::test_support::env_lock_async().await;
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind test server");
     let addr = listener.local_addr().expect("local addr");
     let endpoint = format!("http://{addr}/backend-api/codex/responses");
@@ -771,7 +793,7 @@ async fn codex_oauth_call_sends_responses_reasoning_and_acceleration() {
 
 #[tokio::test]
 async fn codex_oauth_stream_reads_completed_usage_after_tool_call() {
-    let _env_guard = codex_endpoint_env_lock().await;
+    let _env_guard = crate::test_support::env_lock_async().await;
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind test server");
     let addr = listener.local_addr().expect("local addr");
     let endpoint = format!("http://{addr}/backend-api/codex/responses");

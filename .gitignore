@@ -50,7 +50,32 @@ db/qdrant/qdrant.exe
 
 # Logs, benchmark output, screenshots, and temporary run artifacts
 log/
-/benchmark/
+# Keep new run directories, source packets and session records private.
+/benchmark/*
+!/benchmark/README.md
+!/benchmark/3d/
+/benchmark/3d/*
+!/benchmark/3d/must_d3/
+!/benchmark/3d/D3-260-01/
+!/benchmark/3d/Fast-D3-5/
+/benchmark/3d/must_d3/*
+!/benchmark/3d/must_d3/*.py
+!/benchmark/3d/must_d3/fast.html
+!/benchmark/3d/must_d3/README.md
+!/benchmark/3d/must_d3/task.md
+/benchmark/3d/D3-260-01/*
+!/benchmark/3d/D3-260-01/comparison.json
+!/benchmark/3d/D3-260-01/overview.png
+!/benchmark/3d/D3-260-01/plans.png
+/benchmark/3d/Fast-D3-5/*
+!/benchmark/3d/Fast-D3-5/PROTOCOL.md
+!/benchmark/3d/Fast-D3-5/summary.csv
+!/benchmark/3d/Fast-D3-5/summary.json
+!/benchmark/3d/Fast-D3-5/overview.png
+!/benchmark/3d/Fast-D3-5/r[1-5]/
+/benchmark/3d/Fast-D3-5/r[1-5]/*
+!/benchmark/3d/Fast-D3-5/r[1-5]/decision.json
+!/benchmark/3d/Fast-D3-5/r[1-5]/renders-review.jpg
 crates/provider/log/
 artifacts/
 tmp/

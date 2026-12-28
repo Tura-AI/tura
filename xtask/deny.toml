@@ -24,6 +24,9 @@ ignore = [
   "RUSTSEC-2025-0081",
   "RUSTSEC-2025-0098",
   "RUSTSEC-2025-0100",
+  # Unmaintained only. Chrono still backs the serialized session timestamps.
+  # Replacing it requires a separate wire-format compatibility review.
+  "RUSTSEC-2026-0543",
 ]
 
 [licenses]

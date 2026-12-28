@@ -29,7 +29,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 provider = { workspace = true }
 tura_path.workspace = true
-zip = "2"
+zip = "9.10"
 
 [dev-dependencies]
 tempfile.workspace = true

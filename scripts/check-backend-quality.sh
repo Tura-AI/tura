@@ -24,6 +24,7 @@ Runs CI smell checks without building release binaries or running Rust tests.
 
 Checks:
   backend Rust test layout policy check
+  offline 3D benchmark tests
   cargo fmt --all --check
   npm --prefix apps/tui run format:check
   cargo audit
@@ -82,6 +83,9 @@ require npm "Install Node.js/npm to run TUI formatting checks."
 step "Checking backend Rust test layout"
 run_python_script "$XTASK_ROOT/scripts/check-backend-test-layout.py"
 
+step "Testing the 3D benchmark offline"
+run_python_script "$REPO_ROOT/benchmark/3d/must_d3/test_run.py"
+
 step "Checking Rust formatting"
 cargo fmt --all --check -- --config-path "$XTASK_ROOT/rustfmt.toml"
 
@@ -90,7 +94,7 @@ npm --prefix apps/tui run format:check
 
 if [ "$SKIP_AUDIT" -eq 0 ]; then
   step "Auditing Rust dependencies"
-  cargo audit
+  run_python_script "$XTASK_ROOT/scripts/audit-dependencies.py"
 fi
 
 if [ "$SKIP_DENY" -eq 0 ]; then

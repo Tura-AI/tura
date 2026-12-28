@@ -33,7 +33,7 @@ pub(crate) fn run_via_router(
     ensure_cli_session(config, session_id)?;
     let stream = TcpStream::connect(&addr)
         .map_err(|err| format!("failed to connect to router daemon at {addr}: {err}"))?;
-    stream.set_read_timeout(Some(Duration::from_secs(900))).ok();
+    stream.set_read_timeout(Some(super::runtime_timeout())).ok();
 
     let mut payload = json!({
         "session_id": session_id,

@@ -214,6 +214,90 @@
               "temperature": true,
               "tool_call": true,
               "visible": false
+            },
+            {
+              "attachment": true,
+              "family": "claude",
+              "id": "claude-opus-5-5",
+              "limit": {
+                "context": 1000000,
+                "input": 1000000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "claude-opus-5-5",
+              "options": {
+                "thinking_type": "adaptive"
+              },
+              "reasoning": true,
+              "release_date": "2026-09-22",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "claude",
+              "id": "claude-sonnet-5-5",
+              "limit": {
+                "context": 1000000,
+                "input": 1000000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "claude-sonnet-5-5",
+              "options": {
+                "thinking_type": "adaptive"
+              },
+              "reasoning": true,
+              "release_date": "2026-09-28",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "claude",
+              "id": "claude-haiku-5-5",
+              "limit": {
+                "context": 1000000,
+                "input": 1000000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "claude-haiku-5-5",
+              "options": {
+                "thinking_type": "adaptive"
+              },
+              "reasoning": true,
+              "release_date": "2026-10-07",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
             }
           ]
         },
@@ -875,6 +959,90 @@
             {
               "attachment": true,
               "family": "claude",
+              "id": "claude-opus-5-5",
+              "limit": {
+                "context": 1000000,
+                "input": 1000000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "claude-opus-5-5",
+              "options": {
+                "thinking_type": "adaptive"
+              },
+              "reasoning": true,
+              "release_date": "2026-09-22",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "claude",
+              "id": "claude-sonnet-5-5",
+              "limit": {
+                "context": 1000000,
+                "input": 1000000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "claude-sonnet-5-5",
+              "options": {
+                "thinking_type": "adaptive"
+              },
+              "reasoning": true,
+              "release_date": "2026-09-28",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "claude",
+              "id": "claude-haiku-5-5",
+              "limit": {
+                "context": 1000000,
+                "input": 1000000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "claude-haiku-5-5",
+              "options": {
+                "thinking_type": "adaptive"
+              },
+              "reasoning": true,
+              "release_date": "2026-10-07",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "claude",
               "id": "claude-opus-4-7",
               "limit": {
                 "context": 1000000,
@@ -1146,6 +1314,136 @@
               "options": {},
               "reasoning": true,
               "release_date": "2026-09-22",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "gpt-6",
+              "id": "gpt-6.3-astra",
+              "limit": {
+                "context": 1050000,
+                "input": 922000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "gpt-6.3-astra",
+              "options": {},
+              "reasoning": true,
+              "release_date": "2026-12-11",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "gpt-6",
+              "id": "gpt-6.2-astra",
+              "limit": {
+                "context": 1050000,
+                "input": 922000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "gpt-6.2-astra",
+              "options": {},
+              "reasoning": true,
+              "release_date": "2026-11-17",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "gpt-6",
+              "id": "gpt-6.2-sol",
+              "limit": {
+                "context": 1050000,
+                "input": 922000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "gpt-6.2-sol",
+              "options": {},
+              "reasoning": true,
+              "release_date": "2026-11-17",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "gpt-6",
+              "id": "gpt-6.1-sol",
+              "limit": {
+                "context": 1050000,
+                "input": 922000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "gpt-6.1-sol",
+              "options": {},
+              "reasoning": true,
+              "release_date": "2026-09-29",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "gpt-6",
+              "id": "gpt-6.1-terra",
+              "limit": {
+                "context": 1050000,
+                "input": 922000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "gpt-6.1-terra",
+              "options": {},
+              "reasoning": true,
+              "release_date": "2026-10-26",
               "status": null,
               "temperature": false,
               "tool_call": true
@@ -2762,6 +3060,136 @@
               "options": {},
               "reasoning": true,
               "release_date": "2026-09-22",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "gpt-6",
+              "id": "gpt-6.3-astra",
+              "limit": {
+                "context": 1050000,
+                "input": 922000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "gpt-6.3-astra",
+              "options": {},
+              "reasoning": true,
+              "release_date": "2026-12-11",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "gpt-6",
+              "id": "gpt-6.2-astra",
+              "limit": {
+                "context": 1050000,
+                "input": 922000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "gpt-6.2-astra",
+              "options": {},
+              "reasoning": true,
+              "release_date": "2026-11-17",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "gpt-6",
+              "id": "gpt-6.2-sol",
+              "limit": {
+                "context": 1050000,
+                "input": 922000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "gpt-6.2-sol",
+              "options": {},
+              "reasoning": true,
+              "release_date": "2026-11-17",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "gpt-6",
+              "id": "gpt-6.1-sol",
+              "limit": {
+                "context": 1050000,
+                "input": 922000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "gpt-6.1-sol",
+              "options": {},
+              "reasoning": true,
+              "release_date": "2026-09-29",
+              "status": null,
+              "temperature": false,
+              "tool_call": true
+            },
+            {
+              "attachment": true,
+              "family": "gpt-6",
+              "id": "gpt-6.1-terra",
+              "limit": {
+                "context": 1050000,
+                "input": 922000,
+                "output": 128000
+              },
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "name": "gpt-6.1-terra",
+              "options": {},
+              "reasoning": true,
+              "release_date": "2026-10-26",
               "status": null,
               "temperature": false,
               "tool_call": true
@@ -4786,11 +5214,51 @@
           "provider": "codex"
         },
         {
+          "model": "gpt-6.3-astra",
+          "provider": "codex"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "provider": "codex"
+        },
+        {
+          "model": "gpt-6.2-sol",
+          "provider": "codex"
+        },
+        {
+          "model": "gpt-6.1-sol",
+          "provider": "codex"
+        },
+        {
+          "model": "gpt-6.1-terra",
+          "provider": "codex"
+        },
+        {
           "model": "gpt-6-astra",
           "provider": "codex"
         },
         {
           "model": "gpt-6-sol",
+          "provider": "openai"
+        },
+        {
+          "model": "gpt-6.3-astra",
+          "provider": "openai"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "provider": "openai"
+        },
+        {
+          "model": "gpt-6.2-sol",
+          "provider": "openai"
+        },
+        {
+          "model": "gpt-6.1-sol",
+          "provider": "openai"
+        },
+        {
+          "model": "gpt-6.1-terra",
           "provider": "openai"
         },
         {
@@ -4823,6 +5291,18 @@
         },
         {
           "model": "claude-opus-4-7",
+          "provider": "anthropic"
+        },
+        {
+          "model": "claude-opus-5-5",
+          "provider": "anthropic"
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "provider": "anthropic"
+        },
+        {
+          "model": "claude-haiku-5-5",
           "provider": "anthropic"
         },
         {

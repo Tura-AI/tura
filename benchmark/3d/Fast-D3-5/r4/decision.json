@@ -1,0 +1,33 @@
+{
+  "round": "r4",
+  "parent": "r3",
+  "tests": {
+    "matched": true,
+    "finished": true,
+    "model": true,
+    "manual": true,
+    "meter": true,
+    "no_audit_errors": true,
+    "native": true,
+    "views": true,
+    "archive": true,
+    "drawings": true,
+    "documents": true,
+    "repro": true,
+    "tour": true
+  },
+  "failed": [],
+  "changes": {
+    "seconds": 0.3214644788937353,
+    "usd": 0.013837147537195671,
+    "total": -0.08169108223713162,
+    "uncached": 0.039319777394706934
+  },
+  "regressions": [
+    "seconds"
+  ],
+  "keep": false,
+  "kept": "r3",
+  "review": "会话标识独立后，第 2 次命中 18,432，但第 8 次回落至 12,399，输入前缀完整。大图读取超时，布局断言重复失败，PDF 空值路径出错。12 张 Cycles 图和漫游通过，11+1 页，1.12 m 南入口与吧员争用。视频拖长交付，超时退化超过 5%，回到 R3。",
+  "unmetered": 0
+}

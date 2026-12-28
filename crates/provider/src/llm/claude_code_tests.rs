@@ -404,3 +404,28 @@ fn response_pure_tool_use_omits_content_field() {
     assert!(content.get("content").is_none());
     assert_eq!(content["tool_calls"][0]["function"]["name"], "ls");
 }
+
+#[test]
+fn claude_55_uses_effort_without_legacy_sampling_or_budget() {
+    let options = CallOptions {
+        reasoning_effort: Some("high".into()),
+        top_p: Some(0.8),
+        temperature: Some(0.3),
+        ..CallOptions::default()
+    };
+    for model in ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"] {
+        for oauth in [true, false] {
+            let payload = build_payload(
+                model,
+                &[json!({"role":"user", "content":"ping"})],
+                &options,
+                oauth,
+            );
+            assert_eq!(payload["model"], model);
+            assert_eq!(payload["output_config"]["effort"], "high");
+            for key in ["temperature", "top_p", "thinking"] {
+                assert!(payload.get(key).is_none());
+            }
+        }
+    }
+}

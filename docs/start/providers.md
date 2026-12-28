@@ -329,6 +329,19 @@ That command updates the first provider in `routes.thinking.providers` in the
 resolved `provider_config.json` and also patches the current workspace session
 model to the same provider/model pair.
 
+## Additional models for the second half of 2026
+
+| Provider IDs | New thinking models | Request behavior |
+| --- | --- | --- |
+| `codex`, `openai` | `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6.1-sol` | Use Responses for agent tools. Tura omits sampling controls and maps unsupported `none` and `minimal` effort to `low`. |
+| `anthropic`, `claude-code` | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` | Native Messages with `output_config.effort` and adaptive thinking, without a manual token budget. |
+
+Select a model per request with `tura exec -m codex/gpt-6.3-astra --reasoning-effort high "Inspect this project"`.
+Account and regional access still apply. The default thinking and fast models remain unchanged.
+See the [OpenAI changelog](https://developers.openai.com/api/docs/changelog),
+[Claude model IDs](https://platform.claude.com/docs/en/models/overview) and
+[Claude effort guide](https://platform.claude.com/docs/en/build-with-claude/effort).
+
 ## Agents, providers, models, and tiers
 
 Agents have their own provider block in `agents/src/<agent>/agent_config.json`.
@@ -339,7 +352,7 @@ The key fields are:
 | `default_model_tier`                                                | Tier name to use when the agent has no explicit current model. Usually `thinking` or `fast`.                                                                            |
 | `tura_llm_name`                                                     | Legacy/runtime tier name. It is kept aligned with `default_model_tier`.                                                                                                 |
 | `current_model`                                                     | Optional explicit `provider/model` override for that agent.                                                                                                             |
-| `model_reasoning_effort`                                            | Reasoning level passed with the runtime request: `low`, `medium`, `high`, `xhigh`, or `max`; `max` is sent only to GPT-5.6 models and maps to `xhigh` for older models. |
+| `model_reasoning_effort`                                            | Reasoning level passed with the runtime request: `low`, `medium`, `high`, `xhigh`, or `max`. GPT-5.6, the listed GPT-6 models and Claude 5.5 support `max`. Older GPT models receive `xhigh`. |
 | `model_acceleration_enabled`                                        | Enables priority model routing for the agent when true.                                                                                                                 |
 | `service_tier`                                                      | Usually `priority` when acceleration is enabled.                                                                                                                        |
 | `temperature`, `stream`, `max_tokens`, `tool_choice`, `time_out_ms` | Runtime call options.                                                                                                                                                   |

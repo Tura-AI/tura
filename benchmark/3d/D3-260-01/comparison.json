@@ -1,0 +1,44 @@
+{
+  "elapsed_seconds": {
+    "tura": 3068.531,
+    "codex": 2238.515,
+    "difference": 830.016,
+    "relative_to_codex_percent": 37.1
+  },
+  "input_tokens": {
+    "tura": 6456121,
+    "codex": 8191722,
+    "difference": -1735601,
+    "relative_to_codex_percent": -21.2
+  },
+  "cached": {
+    "tura": 5786152,
+    "codex": 8080265,
+    "difference": -2294113,
+    "relative_to_codex_percent": -28.4
+  },
+  "uncached_input": {
+    "tura": 669969,
+    "codex": 111457,
+    "difference": 558512,
+    "relative_to_codex_percent": 501.1
+  },
+  "output_tokens": {
+    "tura": 56153,
+    "codex": 49277,
+    "difference": 6876,
+    "relative_to_codex_percent": 14.0
+  },
+  "total": {
+    "tura": 6512274,
+    "codex": 8240999,
+    "difference": -1728725,
+    "relative_to_codex_percent": -21.0
+  },
+  "uncached_plus_output": {
+    "tura": 726122,
+    "codex": 160734,
+    "difference": 565388,
+    "relative_to_codex_percent": 351.8
+  }
+}

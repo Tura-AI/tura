@@ -1,0 +1,11 @@
+{
+  "id": "native_3d",
+  "display_name": "Native 3D Operation Manual",
+  "description": "Use for Blender, native 3D scenes, architectural renders, floor plans and camera tours.",
+  "father_ids": [
+    "visual"
+  ],
+  "capabilities": [
+    "read_media"
+  ]
+}

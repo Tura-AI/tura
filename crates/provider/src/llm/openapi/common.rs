@@ -33,7 +33,9 @@ pub(crate) fn should_pass_service_tier(provider: &str, model: &str) -> bool {
 
 pub(crate) fn normalized_reasoning_effort(options: &CallOptions, model: &str) -> Option<String> {
     normalized_non_default_option(options.reasoning_effort.as_deref()).map(|value| {
-        if value.eq_ignore_ascii_case("highest")
+        if is_gpt6(model) && matches!(value.to_ascii_lowercase().as_str(), "none" | "minimal") {
+            "low".to_string()
+        } else if value.eq_ignore_ascii_case("highest")
             || (value.eq_ignore_ascii_case("max") && !model_supports_max_reasoning(model))
         {
             "xhigh".to_string()
@@ -45,7 +47,7 @@ pub(crate) fn normalized_reasoning_effort(options: &CallOptions, model: &str) ->
     })
 }
 
-fn model_supports_max_reasoning(model: &str) -> bool {
+pub(super) fn is_gpt6(model: &str) -> bool {
     let model = model
         .rsplit('/')
         .next()
@@ -56,10 +58,25 @@ fn model_supports_max_reasoning(model: &str) -> bool {
         "gpt-6-sol"
             | "gpt-6-astra"
             | "gpt-6-luna"
-            | "gpt-5.6-sol"
-            | "gpt-5.6-terra"
-            | "gpt-5.6-luna"
+            | "gpt-6.3-astra"
+            | "gpt-6.2-astra"
+            | "gpt-6.2-sol"
+            | "gpt-6.1-sol"
+            | "gpt-6.1-terra"
     )
+}
+
+fn model_supports_max_reasoning(model: &str) -> bool {
+    is_gpt6(model)
+        || matches!(
+            model
+                .rsplit('/')
+                .next()
+                .unwrap_or(model)
+                .to_ascii_lowercase()
+                .as_str(),
+            "gpt-5.6-sol" | "gpt-5.6-terra" | "gpt-5.6-luna"
+        )
 }
 
 pub(crate) fn normalized_service_tier(options: &CallOptions) -> Option<String> {

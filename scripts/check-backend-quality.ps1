@@ -90,6 +90,9 @@ if (-not $SkipTypos) {
 Write-Step "Checking backend Rust test layout"
 Invoke-PythonScript $BackendTestLayoutScript
 
+Write-Step "Testing the 3D benchmark offline"
+Invoke-PythonScript (Join-Path $RepoRoot "benchmark\3d\must_d3\test_run.py")
+
 Write-Step "Checking Rust formatting"
 Invoke-Checked "cargo" @("fmt", "--all", "--check", "--", "--config-path", $RustfmtConfig)
 
@@ -98,7 +101,7 @@ Invoke-Checked $Npm @("--prefix", "apps/tui", "run", "format:check")
 
 if (-not $SkipAudit) {
   Write-Step "Auditing Rust dependencies"
-  Invoke-Checked "cargo" @("audit")
+  Invoke-PythonScript (Join-Path $XtaskRoot "scripts\audit-dependencies.py")
 }
 
 if (-not $SkipDeny) {

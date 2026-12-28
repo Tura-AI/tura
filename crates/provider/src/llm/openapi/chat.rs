@@ -201,7 +201,8 @@ pub(crate) fn build_chat_payload(
         "model": request_model,
         "messages": normalized_messages,
     });
-    if !matches!(model, "gpt-6-sol" | "gpt-6-astra" | "gpt-6-luna") {
+    if !super::common::is_gpt6(model) {
+        insert_opt(&mut payload, "top_p", options.top_p.map(Value::from));
         payload["temperature"] = json!(options.temperature.unwrap_or(0.2));
     }
 
@@ -223,7 +224,6 @@ pub(crate) fn build_chat_payload(
         payload["tools"] = Value::Array(arr);
     }
 
-    insert_opt(&mut payload, "top_p", options.top_p.map(Value::from));
     insert_opt(&mut payload, "n", options.n.map(Value::from));
     insert_opt(&mut payload, "stop", options.stop.clone());
     insert_opt(

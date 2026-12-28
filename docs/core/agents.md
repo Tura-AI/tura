@@ -162,7 +162,7 @@ are:
 | `max_tokens` | Output limit; `0` means defer to provider/runtime defaults. |
 | `tool_choice` | Tool-call policy, usually `Auto`. |
 | `time_out_ms` | Base timeout before tier-specific runtime timeout logic is applied. |
-| `model_reasoning_effort` | Reasoning-effort hint, commonly `low`, `medium`, `high`, `xhigh`, or `max`; `max` is sent only to GPT-5.6 models and maps to `xhigh` for older models. |
+| `model_reasoning_effort` | Reasoning-effort hint, commonly `low`, `medium`, `high`, `xhigh`, or `max`. GPT-5.6, the listed GPT-6 models and Claude 5.5 support `max`. Older GPT models receive `xhigh`. |
 | `model_acceleration_enabled` | Client/runtime hint that priority acceleration is enabled. |
 | `service_tier` | Provider-specific acceleration tier, forwarded only when supported. |
 
@@ -289,3 +289,53 @@ Add `agents/src/code-reviewer/prompt.md` next to it. Run `cargo test -p agents`
 after changing loader-visible fields. If the new agent changes runtime
 activation, capability selection, or provider route behavior, add runtime tests
 for those paths as well.
+
+## Native 3D work
+
+Choose `native_3d` for offline Blender scenes and renders. Add `editorial`
+for presentations or designed PDFs. Both inherit the Visual manual once.
+Keep `interactive_and_3d` for interactive or browser scenes. The
+[native manual](../../crates/runtime/src/runtime_prompt/native_3d/prompt.md)
+describes scene preflight, bounded rendering, and verification.
+
+A dedicated worker with a known workload can set
+`TURA_INITIAL_TASK_TYPES=native_3d,editorial` before starting its router.
+It loads the manuals and allowed command formats on the first request.
+Use a fresh worker and a separate `TURA_HOME` for each experiment because
+the variable is process scoped. Existing task types, resumed turns and
+`--no-op` keep their existing policy. Unknown initial ids cause an error
+when preloading is active. Without the variable, agents can choose manuals
+as usual through `task_status`.
+
+The same [command runner](command-run.md) handles research, code and 3D.
+The following examples assume the scripts were written in this workspace
+and their inputs are known. Use the active shell command name. The local
+driver checks return codes and validates each input before calling its
+dependent operation. A `step` orders work but cannot certify a file exists.
+
+| Decision | Dependencies in one request |
+| --- | --- |
+| Select the composition | Read the brief and source relationships together → make labeled previews → inspect them |
+| Approve camera views | Patch layout and camera scripts → validate constraints and build → reopen and project bounds → inspect all proof views |
+| Accept the delivery | Join completed workers → validate frames, images, ZIP and PDFs → inspect the grouped visuals |
+
+A Windows preview batch after implementation can look like this.
+
+```json
+{
+  "commands": [
+    {"command_type":"shell_command","step":1,"command_line":"python pipeline.py check-layout"},
+    {"command_type":"shell_command","step":1,"command_line":"python pipeline.py check-assets"},
+    {"command_type":"shell_command","step":2,"command_line":"{\"command\":\"python pipeline.py build-and-reopen\",\"timeout_ms\":180000}"},
+    {"command_type":"shell_command","step":3,"command_line":"{\"command\":\"python pipeline.py samples-and-sheet\",\"timeout_ms\":240000}"},
+    {"command_type":"read_media","step":4,"command_line":"proof.png --max-side 1200"}
+  ]
+}
+```
+
+For an already running render, a checked local supervisor can wait for the
+next milestone, handle exit or timeout, and publish a brief status file.
+Prepare independent documents while it runs. Group the remaining verification
+in one call, for example with a driver that consumes the successful outputs
+and writes one contact sheet. A clipped product, conflicting door sweep or
+broken texture requires review before the expensive branch continues.

@@ -148,6 +148,11 @@ const GITHUB_COPILOT_METHODS: &[AuthMethodDescriptor] = &[AuthMethodDescriptor::
 const OPENAI_MODELS: &[&str] = &[
     "gpt-6-sol",
     "gpt-6-astra",
+    "gpt-6.3-astra",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
     "gpt-6-luna",
     "gpt-5.6-sol",
     "gpt-5.6-terra",
@@ -162,6 +167,11 @@ const OPENAI_MODELS: &[&str] = &[
 const OPENAI_API_MODELS: &[&str] = &[
     "gpt-6-sol",
     "gpt-6-astra",
+    "gpt-6.3-astra",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
     "gpt-6-luna",
     "gpt-5.6-sol",
     "gpt-5.6-terra",
@@ -184,7 +194,13 @@ const AZURE_OPENAI_MODELS: &[&str] = &[
     "text-embedding-3-large",
     "text-embedding-3-small",
 ];
-const ANTHROPIC_MODELS: &[&str] = &["claude-opus-4-8", "claude-opus-4-7"];
+const ANTHROPIC_MODELS: &[&str] = &[
+    "claude-opus-4-8",
+    "claude-opus-4-7",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5",
+];
 const GOOGLE_MODELS: &[&str] = &[
     "gemini-3.5-flash",
     "gemini-3.1-pro-preview",
