@@ -94,7 +94,7 @@ npm --prefix apps/tui run format:check
 
 if [ "$SKIP_AUDIT" -eq 0 ]; then
   step "Auditing Rust dependencies"
-  cargo audit
+  run_python_script "$XTASK_ROOT/scripts/audit-dependencies.py"
 fi
 
 if [ "$SKIP_DENY" -eq 0 ]; then

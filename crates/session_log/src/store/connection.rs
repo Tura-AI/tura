@@ -607,20 +607,17 @@ mod tests {
         )
         .expect("initialize database");
 
-        let mut permissions = std::fs::metadata(&database_path)
+        let original = std::fs::metadata(&database_path)
             .expect("database metadata")
             .permissions();
+        let mut permissions = original.clone();
         permissions.set_readonly(true);
         std::fs::set_permissions(&database_path, permissions).expect("make database read-only");
 
         let release_path = database_path.clone();
         let release = thread::spawn(move || {
             thread::sleep(Duration::from_millis(150));
-            let mut permissions = std::fs::metadata(&release_path)
-                .expect("database metadata")
-                .permissions();
-            permissions.set_readonly(false);
-            std::fs::set_permissions(&release_path, permissions).expect("restore database writes");
+            std::fs::set_permissions(&release_path, original).expect("restore database writes");
         });
 
         let result = with_connection(

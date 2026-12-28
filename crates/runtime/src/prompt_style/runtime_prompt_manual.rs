@@ -463,7 +463,8 @@ mod tests {
         );
         session.task_type = normalize_task_type_ids(["interactive_and_3d", "visual"]);
         session.op_manual_enabled = true;
-        let prompt = super::active_operation_manual_text(&session).unwrap();
+        let prompt = super::active_operation_manual_text(&session)
+            .expect("enabled visual and interactive manuals");
         for fragment in [
             "### Visualizations",
             "Prefer interactive visuals when explaining how something works",
@@ -485,7 +486,7 @@ mod tests {
     }
 
     #[test]
-    fn native_render_graph_is_scoped_and_injected_once() {
+    fn native_render_graph_is_scoped_and_injected_once() -> Result<(), String> {
         let mut session = SessionManagement::new(
             "native-3d".to_string(),
             "native scene".to_string(),
@@ -504,17 +505,23 @@ mod tests {
         );
         session.op_manual_enabled = true;
         session.no_op_manual = true;
-        super::seed_initial_manuals(&mut session, "native_3d").unwrap();
+        super::seed_initial_manuals(&mut session, "native_3d")?;
         assert!(session.task_type.is_empty());
         session.no_op_manual = false;
         assert!(super::seed_initial_manuals(&mut session, "native_3d,typo").is_err());
-        super::seed_initial_manuals(&mut session, "native_3d, editorial,visual").unwrap();
-        super::seed_initial_manuals(&mut session, "debug").unwrap();
+        super::seed_initial_manuals(&mut session, "native_3d, editorial,visual")?;
+        super::seed_initial_manuals(&mut session, "debug")?;
         assert_eq!(session.task_type, ["visual", "native_3d", "editorial"]);
         let mut messages = Vec::new();
-        assert!(append_missing_runtime_prompt_manuals(&mut session, Some(&mut messages)).unwrap());
-        assert!(!append_missing_runtime_prompt_manuals(&mut session, Some(&mut messages)).unwrap());
-        let content = serde_json::to_string(&messages).unwrap();
+        assert!(append_missing_runtime_prompt_manuals(
+            &mut session,
+            Some(&mut messages)
+        )?);
+        assert!(!append_missing_runtime_prompt_manuals(
+            &mut session,
+            Some(&mut messages)
+        )?);
+        let content = serde_json::to_string(&messages).expect("serialize manual messages");
         for s in [
             "### Visualizations",
             "### Render dependency graph",
@@ -526,6 +533,7 @@ mod tests {
         assert!(!content.contains("[runtime_prompt_command_run_capabilities]"));
         assert!(session.has_session_capability("generate_media"));
         assert!(session.has_session_capability("read_media"));
+        Ok(())
     }
 
     #[test]
